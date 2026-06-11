@@ -1,0 +1,1429 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vietnamese Food</title>
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #f1efe8;
+      --text: #20242a;
+      --muted: #687078;
+      --line: #dedbd2;
+      --brand: #e34f3f;
+      --brand-dark: #bd392d;
+      --ok: #1f8a5b;
+      --warn: #b42318;
+      font-family: Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 14px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--brand-dark);
+    }
+
+    button.secondary {
+      background: #4a5561;
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    button.danger {
+      background: var(--warn);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px 11px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--brand);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav button {
+      padding: 9px 11px;
+    }
+
+    .nav button.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .profile-menu {
+      position: relative;
+    }
+
+    .avatar-button {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      background: var(--text);
+      color: #fff;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      font-weight: 900;
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 210px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.16);
+      display: grid;
+      gap: 6px;
+    }
+
+    .profile-dropdown strong,
+    .profile-dropdown small {
+      display: block;
+      padding: 0 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .profile-dropdown small {
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .profile-dropdown button {
+      width: 100%;
+      text-align: left;
+    }
+
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 18px 42px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .auth-view {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding-top: 34px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .intro {
+      min-height: 440px;
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(18, 24, 31, 0.86), rgba(18, 24, 31, 0.38)),
+        url("https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=1400&q=80");
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      padding: 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .intro h1 {
+      margin: 0 0 12px;
+      font-size: clamp(36px, 7vw, 64px);
+      line-height: 0.96;
+      letter-spacing: 0;
+    }
+
+    .intro p {
+      margin: 0;
+      max-width: 560px;
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface-2);
+      border-radius: 7px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+
+    .auth-tabs button {
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 7px;
+    }
+
+    .auth-tabs button.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .form {
+      display: grid;
+      gap: 11px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .status {
+      min-height: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .status.error {
+      color: var(--warn);
+    }
+
+    .status.ok {
+      color: var(--ok);
+    }
+
+    .page-view {
+      display: grid;
+      gap: 20px;
+    }
+
+    .cart-page-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .checkout-view {
+      display: grid;
+      gap: 18px;
+    }
+
+    .checkout-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .checkout-header h1 {
+      margin: 0;
+      font-size: 30px;
+    }
+
+    .checkout-header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .checkout-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .section {
+      display: grid;
+      gap: 12px;
+    }
+
+    .section + .section {
+      margin-top: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .section-head p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .food-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      display: grid;
+      min-height: 100%;
+    }
+
+    .food-img {
+      width: 100%;
+      aspect-ratio: 1.55;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+
+    .food-body {
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .food-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .food-desc {
+      margin: 0;
+      min-height: 36px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .food-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .price {
+      font-weight: 900;
+      color: var(--brand);
+    }
+
+    .side {
+      position: sticky;
+      top: 76px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .cart-panel {
+      padding: 22px;
+    }
+
+    .side h3 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .cart-list,
+    .history-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .cart-list {
+      margin-top: 14px;
+      margin-bottom: 14px;
+    }
+
+    .cart-line,
+    .order-line {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      background: #fff;
+    }
+
+    .line-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .qty {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border-radius: 7px;
+      padding: 4px;
+    }
+
+    .qty button {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .checkout {
+      display: grid;
+      gap: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .checkout-group {
+      display: grid;
+      gap: 10px;
+    }
+
+    .percent-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .percent-row button {
+      min-height: 48px;
+      font-size: 18px;
+    }
+
+    .percent-row button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .percent-row button.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .summary {
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      padding: 10px 0;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stripe-box {
+      display: grid;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .checkout-summary-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 14px 16px;
+      background: var(--surface-2);
+      border-radius: 8px;
+    }
+
+    @media (max-width: 920px) {
+      .auth-view,
+      .cart-page-layout,
+      .checkout-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .intro {
+        min-height: 320px;
+      }
+
+      .side {
+        position: static;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .topbar-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .nav button {
+        flex: 1;
+      }
+
+      .intro {
+        padding: 24px;
+      }
+
+      .food-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">VF</div>
+          <span>Vietnamese Food</span>
+        </div>
+        <nav class="nav hidden" id="nav">
+          <button class="ghost" type="button" data-view="menu">Home</button>
+          <button class="ghost" type="button" data-view="history">History</button>
+          <button class="ghost" type="button" data-view="cart">Cart</button>
+          <div class="profile-menu">
+            <button class="avatar-button" type="button" id="profileMenuBtn">U</button>
+            <div class="profile-dropdown hidden" id="profileDropdown">
+              <strong id="profileMenuName">User</strong>
+              <small id="profileMenuPhone"></small>
+              <button class="secondary" type="button" id="logoutBtn">Dang xuat</button>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="auth-view" id="authView">
+        <div class="intro">
+          <h1>Vietnamese Food</h1>
+          <p>Menu moi moi ngay, dat mon bang so dien thoai va theo doi don hang tren cung database voi mobile app.</p>
+        </div>
+
+        <div class="panel">
+          <div class="auth-tabs">
+            <button class="active" type="button" data-auth-tab="login">Login</button>
+            <button type="button" data-auth-tab="register">Register</button>
+            <button type="button" data-auth-tab="forgot">Forgot</button>
+          </div>
+
+          <form class="form" id="loginForm">
+            <label class="field">
+              Phone
+              <input name="phone" minlength="6" maxlength="20" required />
+            </label>
+            <label class="field">
+              Password
+              <input name="password" type="password" minlength="4" maxlength="100" required />
+            </label>
+            <button type="submit">Login</button>
+          </form>
+
+          <form class="form hidden" id="registerForm">
+            <label class="field">
+              Name
+              <input name="name" maxlength="120" />
+            </label>
+            <label class="field">
+              Phone
+              <input name="phone" minlength="6" maxlength="20" required />
+            </label>
+            <label class="field">
+              Password
+              <input name="password" type="password" minlength="4" maxlength="100" required />
+            </label>
+            <button type="submit">Create Account</button>
+          </form>
+
+          <form class="form hidden" id="forgotForm">
+            <label class="field">
+              Phone
+              <input name="phone" minlength="6" maxlength="20" required />
+            </label>
+            <button type="button" id="sendCodeBtn">Send Code</button>
+            <label class="field">
+              Code
+              <input name="code" minlength="6" maxlength="6" />
+            </label>
+            <label class="field">
+              New Password
+              <input name="new_password" type="password" minlength="4" maxlength="100" />
+            </label>
+            <button type="submit">Reset Password</button>
+          </form>
+
+          <p class="status" id="authStatus"></p>
+        </div>
+      </section>
+
+      <section class="page-view hidden" id="menuView">
+        <div id="menu">
+          <section class="section">
+            <div class="section-head">
+              <div>
+                <h2>Today's Menu</h2>
+                <p>Com phan nong moi trong ngay.</p>
+              </div>
+              <button class="ghost" type="button" id="refreshFoodsBtn">Refresh</button>
+            </div>
+            <div class="food-grid" id="todayFoods"></div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <div>
+                <h2>Ready-to-Eat</h2>
+                <p>Mon dong goi va mon an lien.</p>
+              </div>
+            </div>
+            <div class="food-grid" id="readyFoods"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page-view hidden" id="historyView">
+        <section class="section" id="history">
+          <div class="section-head">
+            <div>
+              <h2>History</h2>
+              <p>Don hang cua tai khoan hien tai.</p>
+            </div>
+            <button class="ghost" type="button" id="refreshOrdersBtn">Refresh</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </section>
+      </section>
+
+      <section class="page-view hidden" id="cartView">
+        <div class="cart-page-layout">
+          <section class="section">
+            <div class="section-head">
+              <div>
+                <h2>Cart</h2>
+                <p>Mon da them vao gio hang.</p>
+              </div>
+            </div>
+            <div class="food-grid" id="cartCardList"></div>
+          </section>
+
+          <aside class="side">
+            <section class="panel cart-panel">
+              <h3>Payment</h3>
+              <div class="checkout">
+                <div class="checkout-group">
+                  <strong>Payment percent</strong>
+                  <div class="percent-row">
+                    <button type="button" data-percent="10">10%</button>
+                    <button type="button" data-percent="50">50%</button>
+                    <button class="active" type="button" data-percent="100">100%</button>
+                  </div>
+                </div>
+
+                <div class="checkout-group">
+                  <label class="field">
+                    Phone confirmation
+                    <input id="checkoutPhone" minlength="6" maxlength="20" placeholder="So dien thoai xac nhan" />
+                  </label>
+                  <button class="ghost" type="button" id="sendCheckoutCodeBtn">Send confirmation code</button>
+                  <label class="field">
+                    Confirmation code
+                    <input id="checkoutCode" minlength="6" maxlength="6" placeholder="Nhap code gia lap" />
+                  </label>
+                  <button class="ghost" type="button" id="confirmCheckoutCodeBtn">Confirm code</button>
+                </div>
+
+                <label class="field">
+                  Billing Address
+                  <textarea id="billingAddress" minlength="5" maxlength="500" placeholder="So nha, duong, thanh pho..."></textarea>
+                </label>
+                <div class="summary">
+                  <div class="summary-row"><span>Total</span><strong id="cartTotal">0 CAD</strong></div>
+                  <div class="summary-row"><span>Pay now</span><strong id="payNow">0 CAD</strong></div>
+                </div>
+                <button type="button" id="checkoutBtn">Continue to card payment</button>
+                <p class="status" id="checkoutStatus"></p>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="checkout-view hidden" id="checkoutView">
+        <div class="checkout-header">
+          <div>
+            <h1>Card payment</h1>
+            <p>Nhap thong tin the Stripe de hoan tat don hang.</p>
+          </div>
+          <button class="ghost" type="button" id="backToMenuBtn">Back to cart</button>
+        </div>
+
+        <div class="checkout-layout">
+          <section class="panel">
+            <div class="stripe-box hidden" id="stripeBox">
+              <div id="paymentElement"></div>
+              <button type="button" id="confirmPaymentBtn">Pay and place order</button>
+              <p class="status" id="paymentStatus"></p>
+            </div>
+          </section>
+
+          <aside class="panel">
+            <h3>Order summary</h3>
+            <div class="checkout-summary-list" id="checkoutCartList"></div>
+            <div class="summary">
+              <div class="summary-row"><span>Items</span><strong id="checkoutItemCount">0</strong></div>
+              <div class="summary-row"><span>Total</span><strong id="checkoutTotalSide">0 CAD</strong></div>
+              <div class="summary-row"><span>Pay now</span><strong id="checkoutPayNowSide">0 CAD</strong></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STRIPE_PUBLISHABLE_KEY = 'pk_test_51TfcgN1CnIqjgxFEpRmVmCINeDE7MOM49TLn5NDKeAV9A1dnIFWRK2sab7DkFWYeDmocYpZl6XDIO7h75jyInAgu00XrO93Zjy';
+
+    function viewFromPath(path) {
+      if (path === '/checkout') return 'checkout';
+      if (path === '/history') return 'history';
+      if (path === '/cart') return 'cart';
+      return 'menu';
+    }
+
+    function pathFromView(view) {
+      if (view === 'checkout') return '/checkout';
+      if (view === 'history') return '/history';
+      if (view === 'cart') return '/cart';
+      return '/web';
+    }
+
+    const state = {
+      user: JSON.parse(localStorage.getItem('food_web_user') || 'null'),
+      view: viewFromPath(window.location.pathname),
+      foods: { today: [], ready: [] },
+      cart: [],
+      paymentPercent: 100,
+      checkoutCode: null,
+      checkoutPhone: '',
+      checkoutPhoneVerified: false,
+      pendingCheckout: null,
+      stripeElements: null,
+    };
+
+    const stripe = window.Stripe ? window.Stripe(STRIPE_PUBLISHABLE_KEY) : null;
+    const fallbackImage = 'https://images.unsplash.com/photo-1543352634-a1c51d9f1fa7?auto=format&fit=crop&w=900&q=80';
+    const authView = document.querySelector('#authView');
+    const menuView = document.querySelector('#menuView');
+    const historyView = document.querySelector('#historyView');
+    const cartView = document.querySelector('#cartView');
+    const checkoutView = document.querySelector('#checkoutView');
+    const nav = document.querySelector('#nav');
+    const authStatus = document.querySelector('#authStatus');
+    const checkoutStatus = document.querySelector('#checkoutStatus');
+    const paymentStatus = document.querySelector('#paymentStatus');
+    const stripeBox = document.querySelector('#stripeBox');
+    const profileDropdown = document.querySelector('#profileDropdown');
+
+    function money(value) {
+      return `${value} CAD`;
+    }
+
+    function cents(value) {
+      return Math.round(value * 100);
+    }
+
+    function normalizePhone(phone) {
+      return String(phone || '').trim().replaceAll(' ', '');
+    }
+
+    function setStatus(el, text, type = '') {
+      el.textContent = text || '';
+      el.className = `status ${type}`.trim();
+    }
+
+    function setCheckoutStatus(text, type = '') {
+      setStatus(checkoutStatus, text, type);
+      setStatus(paymentStatus, text, type);
+    }
+
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {}),
+        },
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.detail || 'Request failed');
+      }
+      return data;
+    }
+
+    function imageUrl(path) {
+      if (!path) return fallbackImage;
+      if (path.startsWith('http://') || path.startsWith('https://')) return path;
+      if (path.startsWith('/')) return path;
+      return fallbackImage;
+    }
+
+    function saveUser(user) {
+      state.user = user;
+      localStorage.setItem('food_web_user', JSON.stringify(user));
+      renderApp();
+    }
+
+    function renderApp() {
+      const loggedIn = Boolean(state.user);
+      authView.classList.toggle('hidden', loggedIn);
+      menuView.classList.toggle('hidden', !loggedIn || state.view !== 'menu');
+      historyView.classList.toggle('hidden', !loggedIn || state.view !== 'history');
+      cartView.classList.toggle('hidden', !loggedIn || state.view !== 'cart');
+      checkoutView.classList.toggle('hidden', !loggedIn || state.view !== 'checkout');
+      nav.classList.toggle('hidden', !loggedIn);
+      document.querySelectorAll('[data-view]').forEach((button) => {
+        button.classList.toggle('active', button.dataset.view === state.view);
+      });
+
+      if (loggedIn) {
+        const displayName = state.user.name || state.user.phone || 'User';
+        document.querySelector('#profileMenuBtn').textContent = displayName.trim().charAt(0).toUpperCase();
+        document.querySelector('#profileMenuName').textContent = displayName;
+        document.querySelector('#profileMenuPhone').textContent = state.user.phone || '';
+        if (!document.querySelector('#checkoutPhone').value) {
+          document.querySelector('#checkoutPhone').value = state.user.phone || '';
+        }
+        renderCart();
+        loadFoods();
+        if (state.view === 'history') {
+          loadOrders();
+        }
+      }
+    }
+
+    function showMainView(view, targetSelector = null) {
+      if (!state.user) return;
+      state.view = view;
+      window.history.pushState({}, '', pathFromView(view));
+      renderApp();
+      if (targetSelector) {
+        window.setTimeout(() => {
+          document.querySelector(targetSelector)?.scrollIntoView({ behavior: 'smooth' });
+        }, 0);
+      }
+    }
+
+    function renderFoods(category, targetId) {
+      const target = document.querySelector(targetId);
+      const foods = state.foods[category] || [];
+      if (!foods.length) {
+        target.innerHTML = '<div class="empty">Chua co mon trong nhom nay.</div>';
+        return;
+      }
+
+      target.innerHTML = foods.map((food) => `
+        <article class="food-card">
+          <img class="food-img" src="${imageUrl(food.image)}" alt="${food.name}" onerror="this.src='${fallbackImage}'" />
+          <div class="food-body">
+            <h3 class="food-title">${food.name}</h3>
+            <p class="food-desc">${food.description || ''}</p>
+            <div class="food-actions">
+              <span class="price">${money(food.price)}</span>
+              <button type="button" data-add-food="${food.id}" data-category="${category}">Add</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    async function loadFoods() {
+      const [today, ready] = await Promise.all([
+        requestJson(`/foods?category=today&_t=${Date.now()}`),
+        requestJson(`/foods?category=ready&_t=${Date.now()}`),
+      ]);
+      state.foods.today = today.foods;
+      state.foods.ready = ready.foods;
+      renderFoods('today', '#todayFoods');
+      renderFoods('ready', '#readyFoods');
+    }
+
+    function allFoods() {
+      return [...state.foods.today, ...state.foods.ready];
+    }
+
+    function addFood(foodId) {
+      const food = allFoods().find((item) => item.id === Number(foodId));
+      if (!food) return;
+      const line = state.cart.find((item) => item.id === food.id);
+      if (line) {
+        line.quantity += 1;
+      } else {
+        state.cart.push({ ...food, quantity: 1 });
+      }
+      renderCart();
+    }
+
+    function changeQty(foodId, delta) {
+      const line = state.cart.find((item) => item.id === Number(foodId));
+      if (!line) return;
+      line.quantity += delta;
+      if (line.quantity <= 0) {
+        state.cart = state.cart.filter((item) => item.id !== Number(foodId));
+      }
+      renderCart();
+    }
+
+    function removeCartItem(foodId) {
+      state.cart = state.cart.filter((item) => item.id !== Number(foodId));
+      renderCart();
+    }
+
+    function cartTotal() {
+      return state.cart.reduce((total, item) => total + item.price * item.quantity, 0);
+    }
+
+    function renderCart() {
+      const cartCardList = document.querySelector('#cartCardList');
+      const checkoutCartList = document.querySelector('#checkoutCartList');
+      if (state.view !== 'checkout') {
+        resetStripePayment();
+      }
+      if (!state.cart.length) {
+        cartCardList.innerHTML = '<div class="empty">Cart is empty.</div>';
+        checkoutCartList.innerHTML = '<div class="empty">Cart is empty.</div>';
+      } else {
+        const cartHtml = state.cart.map((item) => `
+          <article class="food-card">
+            <img class="food-img" src="${imageUrl(item.image)}" alt="${item.name}" onerror="this.src='${fallbackImage}'" />
+            <div class="food-body">
+              <h3 class="food-title">${item.name}</h3>
+              <p class="food-desc">${item.description || ''}</p>
+              <div class="line-top">
+                <small>${money(item.price)} each</small>
+                <div class="qty">
+                  <button type="button" data-qty="${item.id}" data-delta="-1">-</button>
+                  <strong>${item.quantity}</strong>
+                  <button type="button" data-qty="${item.id}" data-delta="1">+</button>
+                </div>
+              </div>
+              <div class="food-actions">
+                <span class="price">${money(item.price * item.quantity)}</span>
+                <button class="danger" type="button" data-delete-cart="${item.id}">Delete</button>
+              </div>
+            </div>
+          </article>
+        `).join('');
+        const checkoutHtml = state.cart.map((item) => `
+          <div class="cart-line">
+            <div class="line-top">
+              <strong>${item.name}</strong>
+              <span class="price">${money(item.price * item.quantity)}</span>
+            </div>
+            <small>${money(item.price)} each x ${item.quantity}</small>
+          </div>
+        `).join('');
+        cartCardList.innerHTML = cartHtml;
+        checkoutCartList.innerHTML = checkoutHtml;
+      }
+
+      const total = cartTotal();
+      const payNow = Math.round(total * state.paymentPercent / 100);
+      const itemCount = state.cart.reduce((count, item) => count + item.quantity, 0);
+      document.querySelector('#cartTotal').textContent = money(total);
+      document.querySelector('#payNow').textContent = money(payNow);
+      document.querySelector('#checkoutItemCount').textContent = itemCount;
+      document.querySelector('#checkoutTotalSide').textContent = money(total);
+      document.querySelector('#checkoutPayNowSide').textContent = money(payNow);
+    }
+
+    function resetStripePayment() {
+      state.pendingCheckout = null;
+      state.stripeElements = null;
+      stripeBox.classList.add('hidden');
+      document.querySelector('#paymentElement').innerHTML = '';
+    }
+
+    function createCheckoutCode() {
+      const phone = normalizePhone(document.querySelector('#checkoutPhone').value);
+      if (phone.length < 6) {
+        setCheckoutStatus( 'Nhap so dien thoai truoc.', 'error');
+        return;
+      }
+
+      state.checkoutCode = String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
+      state.checkoutPhone = phone;
+      state.checkoutPhoneVerified = false;
+      setCheckoutStatus( `Code gia lap: ${state.checkoutCode}`, 'ok');
+    }
+
+    function confirmCheckoutCode() {
+      const phone = normalizePhone(document.querySelector('#checkoutPhone').value);
+      const code = document.querySelector('#checkoutCode').value.trim();
+
+      if (!state.checkoutCode || phone !== state.checkoutPhone || code !== state.checkoutCode) {
+        state.checkoutPhoneVerified = false;
+        setCheckoutStatus( 'Code khong dung hoac so dien thoai da thay doi.', 'error');
+        return;
+      }
+
+      state.checkoutPhoneVerified = true;
+      setCheckoutStatus( 'Da xac nhan so dien thoai.', 'ok');
+    }
+
+    function buildCheckoutData() {
+      if (!state.user) return;
+      if (!state.cart.length) {
+        setCheckoutStatus( 'Cart is empty.', 'error');
+        return null;
+      }
+
+      const phone = normalizePhone(document.querySelector('#checkoutPhone').value);
+      if (phone.length < 6) {
+        setCheckoutStatus( 'Nhap so dien thoai xac nhan.', 'error');
+        return null;
+      }
+
+      if (!state.checkoutPhoneVerified || phone !== state.checkoutPhone) {
+        setCheckoutStatus( 'Can xac nhan code so dien thoai truoc.', 'error');
+        return null;
+      }
+
+      const address = document.querySelector('#billingAddress').value.trim();
+      if (address.length < 5) {
+        setCheckoutStatus( 'Nhap dia chi it nhat 5 ky tu.', 'error');
+        return null;
+      }
+
+      const total = cartTotal();
+      const payNow = Math.round(total * state.paymentPercent / 100);
+      const items = state.cart.map((item) => ({
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+      }));
+
+      return { phone, address, total, payNow, items };
+    }
+
+    async function checkout() {
+      const checkoutData = buildCheckoutData();
+      if (!checkoutData) return;
+
+      if (!stripe) {
+        setCheckoutStatus( 'Stripe.js chua tai duoc. Kiem tra internet/browser.', 'error');
+        return;
+      }
+
+      resetStripePayment();
+      setCheckoutStatus( 'Dang tao phien thanh toan Stripe...');
+
+      const intent = await requestJson('/create-payment-intent', {
+        method: 'POST',
+        body: JSON.stringify({ amount: cents(checkoutData.payNow) }),
+      });
+
+      state.pendingCheckout = {
+        ...checkoutData,
+        stripePaymentIntentId: intent.id,
+      };
+      showMainView('checkout');
+      state.stripeElements = stripe.elements({ clientSecret: intent.clientSecret });
+      const paymentElement = state.stripeElements.create('payment');
+      paymentElement.mount('#paymentElement');
+      stripeBox.classList.remove('hidden');
+      setCheckoutStatus( 'Nhap thong tin the Stripe roi bam Pay and place order.', 'ok');
+    }
+
+    async function savePaidOrder(paymentIntentId) {
+      const checkoutData = state.pendingCheckout;
+      if (!checkoutData) return;
+
+      setCheckoutStatus( 'Dang luu don...');
+      await requestJson('/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          user_id: state.user.id,
+          amount: cents(checkoutData.payNow),
+          total_amount: cents(checkoutData.total),
+          payment_percent: state.paymentPercent,
+          billing_address: checkoutData.address,
+          currency: 'cad',
+          stripe_payment_intent_id: paymentIntentId,
+          items: checkoutData.items,
+        }),
+      });
+
+      state.cart = [];
+      state.checkoutCode = null;
+      state.checkoutPhoneVerified = false;
+      document.querySelector('#checkoutCode').value = '';
+      document.querySelector('#billingAddress').value = '';
+      renderCart();
+      await loadOrders();
+      setCheckoutStatus( 'Da luu don hang.', 'ok');
+      showMainView('history');
+    }
+
+    async function confirmStripePayment() {
+      if (!state.stripeElements || !state.pendingCheckout) {
+        setCheckoutStatus( 'Chua tao phien thanh toan.', 'error');
+        return;
+      }
+
+      setCheckoutStatus( 'Dang xac nhan Stripe...');
+      const result = await stripe.confirmPayment({
+        elements: state.stripeElements,
+        redirect: 'if_required',
+      });
+
+      if (result.error) {
+        setCheckoutStatus( result.error.message || 'Thanh toan that bai.', 'error');
+        return;
+      }
+
+      const paymentIntent = result.paymentIntent;
+      if (paymentIntent && !['succeeded', 'processing'].includes(paymentIntent.status)) {
+        setCheckoutStatus( `Stripe status: ${paymentIntent.status}`, 'error');
+        return;
+      }
+
+      await savePaidOrder(paymentIntent?.id || state.pendingCheckout.stripePaymentIntentId);
+    }
+
+    async function loadOrders() {
+      if (!state.user) return;
+      const data = await requestJson(`/users/${state.user.id}/orders?_t=${Date.now()}`);
+      renderOrders(data.orders || []);
+    }
+
+    function renderOrders(orders) {
+      const history = document.querySelector('#historyList');
+      const visibleOrders = orders.filter((order) => order.status !== 'cancelled');
+      if (!visibleOrders.length) {
+        history.innerHTML = '<div class="empty">Chua co don hang.</div>';
+        return;
+      }
+
+      history.innerHTML = visibleOrders.map((order) => {
+        const items = Array.isArray(order.items) ? order.items : [];
+        const itemText = items.map((item) => `${item.name} x${item.quantity}`).join(', ');
+        return `
+          <div class="order-line">
+            <div class="line-top">
+              <strong>#${order.id} - ${order.status}</strong>
+              <span class="price">${money(Math.round(order.amount / 100))}</span>
+            </div>
+            <small>${itemText}</small>
+            <small>Address: ${order.billing_address || ''}</small>
+            <div class="line-top">
+              <button class="danger" type="button" data-cancel-order="${order.id}">Cancel</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function cancelOrder(orderId) {
+      if (!confirm('Huy don nay?')) return;
+      await requestJson(`/orders/${orderId}/cancel`, {
+        method: 'PATCH',
+        body: JSON.stringify({ user_id: state.user.id }),
+      });
+      await loadOrders();
+    }
+
+    document.querySelectorAll('[data-auth-tab]').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('[data-auth-tab]').forEach((tab) => tab.classList.remove('active'));
+        button.classList.add('active');
+        const tab = button.dataset.authTab;
+        document.querySelector('#loginForm').classList.toggle('hidden', tab !== 'login');
+        document.querySelector('#registerForm').classList.toggle('hidden', tab !== 'register');
+        document.querySelector('#forgotForm').classList.toggle('hidden', tab !== 'forgot');
+        setStatus(authStatus, '');
+      });
+    });
+
+    document.querySelector('#loginForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      try {
+        const data = await requestJson('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            phone: form.get('phone'),
+            password: form.get('password'),
+          }),
+        });
+        saveUser(data.user);
+      } catch (error) {
+        setStatus(authStatus, error.message, 'error');
+      }
+    });
+
+    document.querySelector('#registerForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      try {
+        const data = await requestJson('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: form.get('name'),
+            phone: form.get('phone'),
+            password: form.get('password'),
+          }),
+        });
+        saveUser(data.user);
+      } catch (error) {
+        setStatus(authStatus, error.message, 'error');
+      }
+    });
+
+    document.querySelector('#sendCodeBtn').addEventListener('click', async () => {
+      const form = new FormData(document.querySelector('#forgotForm'));
+      try {
+        const data = await requestJson('/auth/forgot-password/send-code', {
+          method: 'POST',
+          body: JSON.stringify({ phone: form.get('phone') }),
+        });
+        setStatus(authStatus, `Code: ${data.dev_code}`, 'ok');
+      } catch (error) {
+        setStatus(authStatus, error.message, 'error');
+      }
+    });
+
+    document.querySelector('#forgotForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      try {
+        await requestJson('/auth/forgot-password/reset', {
+          method: 'POST',
+          body: JSON.stringify({
+            phone: form.get('phone'),
+            code: form.get('code'),
+            new_password: form.get('new_password'),
+          }),
+        });
+        setStatus(authStatus, 'Password updated. Login lai bang mat khau moi.', 'ok');
+      } catch (error) {
+        setStatus(authStatus, error.message, 'error');
+      }
+    });
+
+    document.body.addEventListener('click', async (event) => {
+      const addFoodId = event.target.dataset.addFood;
+      const qtyId = event.target.dataset.qty;
+      const deleteCartId = event.target.dataset.deleteCart;
+      const percent = event.target.dataset.percent;
+      const view = event.target.dataset.view;
+      const scrollTarget = event.target.dataset.scroll;
+      const cancel = event.target.dataset.cancelOrder;
+
+      if (addFoodId) addFood(addFoodId);
+      if (qtyId) changeQty(qtyId, Number(event.target.dataset.delta));
+      if (deleteCartId) removeCartItem(deleteCartId);
+      if (percent) {
+        state.paymentPercent = Number(percent);
+        document.querySelectorAll('[data-percent]').forEach((button) => {
+          button.classList.toggle('active', button.dataset.percent === percent);
+        });
+        renderCart();
+      }
+      if (view) {
+        showMainView(view, scrollTarget || null);
+      } else if (scrollTarget) {
+        document.querySelector(scrollTarget).scrollIntoView({ behavior: 'smooth' });
+      }
+      if (cancel) await cancelOrder(cancel);
+    });
+
+    document.querySelector('#backToMenuBtn').addEventListener('click', () => {
+      showMainView('cart');
+    });
+
+    document.querySelector('#checkoutBtn').addEventListener('click', () => {
+      checkout().catch((error) => setCheckoutStatus( error.message, 'error'));
+    });
+
+    document.querySelector('#confirmPaymentBtn').addEventListener('click', () => {
+      confirmStripePayment().catch((error) => setCheckoutStatus( error.message, 'error'));
+    });
+
+    document.querySelector('#sendCheckoutCodeBtn').addEventListener('click', createCheckoutCode);
+    document.querySelector('#confirmCheckoutCodeBtn').addEventListener('click', confirmCheckoutCode);
+
+    document.querySelector('#profileMenuBtn').addEventListener('click', (event) => {
+      event.stopPropagation();
+      profileDropdown.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.profile-menu')) {
+        profileDropdown.classList.add('hidden');
+      }
+    });
+
+    document.querySelector('#logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('food_web_user');
+      state.user = null;
+      state.cart = [];
+      state.view = 'menu';
+      window.history.pushState({}, '', '/web');
+      profileDropdown.classList.add('hidden');
+      renderCart();
+      renderApp();
+    });
+
+    document.querySelector('#refreshFoodsBtn').addEventListener('click', () => {
+      loadFoods().catch((error) => setCheckoutStatus( error.message, 'error'));
+    });
+
+    document.querySelector('#refreshOrdersBtn').addEventListener('click', () => {
+      loadOrders().catch((error) => setCheckoutStatus( error.message, 'error'));
+    });
+
+    window.addEventListener('popstate', () => {
+      state.view = viewFromPath(window.location.pathname);
+      renderApp();
+    });
+
+    renderCart();
+    renderApp();
+  </script>
+</body>
+</html>
+

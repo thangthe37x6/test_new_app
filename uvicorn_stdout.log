@@ -1,0 +1,6 @@
+INFO:     127.0.0.1:57488 - "GET /cart HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57489 - "GET /web HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57490 - "GET /history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57491 - "GET /checkout HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62312 - "GET /history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62313 - "GET /cart HTTP/1.1" 200 OK
